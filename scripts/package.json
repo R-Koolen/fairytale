@@ -1,0 +1,14 @@
+{
+  "name": "fairytale-content-gen",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Build-time generator for the Fairytale content pack (content.json).",
+  "scripts": {
+    "generate": "node generate-content.mjs",
+    "dry-run": "node generate-content.mjs --dry-run"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "latest"
+  }
+}

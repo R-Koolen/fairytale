@@ -1,0 +1,7 @@
+# build tooling
+scripts/node_modules/
+scripts/package-lock.json
+
+# local secrets / env
+.env
+.env.*

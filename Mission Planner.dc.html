@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;1,400&amp;family=Noto+Serif+SC:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;}
+html,body{margin:0;}
+body{background:#EFE9DC;-webkit-font-smoothing:antialiased;}
+::-webkit-scrollbar{width:0;height:0;}
+@keyframes mp-spin{to{transform:rotate(360deg);}}
+@keyframes mp-pulse{0%,100%{opacity:.35;}50%{opacity:1;}}
+</style>
+</helmet>
+<div style="width:100%;max-width:430px;min-height:844px;height:844px;margin:0 auto;overflow-y:auto;background:#F5F1E8;color:#2A2622;font-family:'Hanken Grotesk',system-ui,sans-serif;position:relative;">
+
+  <sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
+  <div style="display:flex;flex-direction:column;min-height:844px;padding:52px 28px 36px;">
+
+    <div style="display:flex;align-items:center;gap:14px;">
+      <div style="width:56px;height:56px;border-radius:9px;background:#BC4A3C;color:#fff;display:grid;place-items:center;font:700 30px 'Noto Serif SC',serif;flex-shrink:0;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.4),0 2px 8px rgba(188,74,60,.28);">童</div>
+      <div style="display:flex;flex-direction:column;gap:3px;">
+        <div style="font:600 18px/1 'Noto Serif SC',serif;color:#2A2622;letter-spacing:.01em;">Fairytale</div>
+        <div style="font:400 12px/1 'Hanken Grotesk';color:#A89F90;letter-spacing:.04em;">童话 · tóng huà</div>
+      </div>
+    </div>
+
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:flex-start;gap:26px;padding:44px 0 28px;">
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        <div style="font:600 27px/1.16 'Noto Serif SC',serif;color:#2A2622;letter-spacing:-.01em;">Pick a scene.<br>Get your speaking missions.</div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:15px;padding:19px 20px;background:#FFFEFB;border:1px solid #ECE5D8;border-radius:18px;box-shadow:0 1px 2px rgba(0,0,0,.02);">
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <div style="font:600 11px/1 'Hanken Grotesk';letter-spacing:.2em;text-transform:uppercase;color:#AEA593;">Today's progress</div>
+          <div style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:#F6E5E1;border:1px solid #ECD2CB;font:600 11px 'Hanken Grotesk';color:#A8483B;">
+            <span style="width:5px;height:5px;border-radius:999px;background:#BC4A3C;"></span>{{ streakLabel }}
+          </div>
+        </div>
+        <div style="display:flex;align-items:baseline;gap:8px;">
+          <span style="font:600 34px/1 'Noto Serif SC',serif;color:#2A2622;">{{ doneToday }}</span>
+          <span style="font:400 14px 'Hanken Grotesk';color:#9A9183;">/ {{ goal }} scenes planned</span>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <sc-for list="{{ progressSegs }}" as="seg" hint-placeholder-count="3">
+            <div style="{{ seg.style }}"></div>
+          </sc-for>
+        </div>
+        <div style="font:400 13px/1.4 'Hanken Grotesk';color:#9A9183;">{{ progressCaption }}</div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:9px;">
+        <div style="font:600 11px/1 'Hanken Grotesk';letter-spacing:.14em;text-transform:uppercase;color:#AEA593;">Difficulty</div>
+        <div style="display:flex;gap:4px;padding:4px;background:#ECE5D8;border-radius:12px;">
+          <sc-for list="{{ surpriseDiffOpts }}" as="o" hint-placeholder-count="4">
+            <button onClick="{{ o.onPick }}" style="{{ o.style }}">{{ o.label }}</button>
+          </sc-for>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:13px;">
+        <button onClick="{{ onSurprise }}" style="display:flex;align-items:center;justify-content:center;gap:11px;width:100%;background:#BC4A3C;color:#fff;border:none;border-radius:16px;padding:20px;font:600 17px 'Hanken Grotesk';cursor:pointer;box-shadow:0 6px 18px rgba(188,74,60,.26);" style-hover="{ background: '#A93D30' }">
+          <span style="font-size:19px;">↻</span>Surprise me
+          <span style="font-size:19px;line-height:1;opacity:.85;">→</span>
+        </button>
+        <div style="text-align:center;font:400 12px 'Hanken Grotesk';color:#AEA593;">{{ surpriseCaption }}</div>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:14px;color:#CFC7B7;">
+        <div style="flex:1;height:1px;background:#E2DBCC;"></div>
+        <div style="font:500 11px 'Hanken Grotesk';letter-spacing:.12em;text-transform:uppercase;color:#B7AE9D;">or</div>
+        <div style="flex:1;height:1px;background:#E2DBCC;"></div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:9px;">
+        <button onClick="{{ onBrowse }}" style="display:flex;align-items:center;justify-content:center;gap:9px;width:100%;background:transparent;color:#3A352F;border:1px solid #D9D2C4;border-radius:16px;padding:16px;font:600 15px 'Hanken Grotesk';cursor:pointer;" style-hover="{ borderColor: '#BBD0C4', color: '#2A2622' }">
+          Choose a specific scenario
+          <span style="font-size:18px;line-height:1;color:#9A9183;">›</span>
+        </button>
+        <button onClick="{{ onOpenLesson }}" style="display:flex;align-items:center;justify-content:center;gap:9px;width:100%;background:transparent;color:#3A352F;border:1px solid #D9D2C4;border-radius:16px;padding:16px;font:600 15px 'Hanken Grotesk';cursor:pointer;" style-hover="{ borderColor: '#BBD0C4', color: '#2A2622' }">
+          Build from a lesson
+          <span style="font-size:18px;line-height:1;color:#9A9183;">›</span>
+        </button>
+      </div>
+    </div>
+
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ isLesson }}" hint-placeholder-val="{{ false }}">
+  <div style="display:flex;flex-direction:column;min-height:844px;padding:22px 24px 36px;">
+    <button onClick="{{ onBack }}" style="display:inline-flex;align-items:center;gap:6px;background:none;border:none;color:#8A8278;font:600 13px 'Hanken Grotesk';cursor:pointer;padding:0;align-self:flex-start;" style-hover="{ color: '#2A2622' }">
+      <span style="font-size:18px;line-height:1;">‹</span>Back
+    </button>
+
+    <div style="display:flex;align-items:center;gap:15px;margin:18px 0 8px;">
+      <div style="width:50px;height:50px;border-radius:12px;background:#BC4A3C;color:#fff;display:grid;place-items:center;font:600 25px 'Noto Serif SC',serif;flex-shrink:0;box-shadow:inset 0 0 0 1.3px rgba(255,255,255,.35);">课</div>
+      <div style="display:flex;flex-direction:column;gap:3px;">
+        <div style="font:600 21px/1.05 'Noto Serif SC',serif;color:#2A2622;">From your lesson</div>
+        <div style="font:400 13px 'Hanken Grotesk';color:#9A9183;">课时 · kèshí</div>
+      </div>
+    </div>
+    <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:20px 8px 70px;">
+      <div style="width:58px;height:58px;border-radius:16px;background:#F4EEE0;border:1px solid #E7DECB;display:grid;place-items:center;font-size:26px;">🚧</div>
+      <div style="font:600 18px ‘Noto Serif SC’,serif;color:#2A2622;">Under development</div>
+      <div style="font:400 14px/1.6 ‘Hanken Grotesk’;color:#8A8278;max-width:30ch;">Building a scene from your own vocabulary and grammar is coming soon. For now, pick a scene from “Choose a specific scenario” or tap “Surprise me”.</div>
+    </div>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ isCategories }}" hint-placeholder-val="{{ true }}">
+  <div style="display:flex;flex-direction:column;min-height:844px;padding:22px 24px 36px;">
+    <button onClick="{{ onBack }}" style="display:inline-flex;align-items:center;gap:6px;background:none;border:none;color:#8A8278;font:600 13px 'Hanken Grotesk';cursor:pointer;padding:0;align-self:flex-start;" style-hover="{ color: '#2A2622' }">
+      <span style="font-size:18px;line-height:1;">‹</span>Back
+    </button>
+    <div style="font:600 26px/1.1 'Noto Serif SC',serif;color:#2A2622;margin:18px 0 4px;">Browse scenarios</div>
+    <div style="font:400 13px 'Hanken Grotesk';color:#9A9183;margin-bottom:22px;">{{ total }} scenes across {{ catCount }} themes</div>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <sc-for list="{{ categories }}" as="c" hint-placeholder-count="14">
+        <button onClick="{{ c.onOpen }}" style="display:flex;align-items:center;gap:15px;width:100%;text-align:left;background:#FFFEFB;border:1px solid #ECE5D8;border-radius:15px;padding:13px 15px;cursor:pointer;font-family:'Hanken Grotesk';" style-hover="{ borderColor: '#DCC9BE', background: '#FCFAF4' }">
+          <div style="width:42px;height:42px;border-radius:10px;background:#BC4A3C;color:#fff;display:grid;place-items:center;font:600 20px 'Noto Serif SC',serif;flex-shrink:0;box-shadow:inset 0 0 0 1.2px rgba(255,255,255,.35);">{{ c.char }}</div>
+          <div style="display:flex;flex-direction:column;gap:2px;min-width:0;">
+            <div style="font:600 15px 'Hanken Grotesk';color:#2A2622;">{{ c.en }}</div>
+            <div style="display:flex;align-items:baseline;gap:7px;">
+              <span style="font:400 13px 'Noto Serif SC',serif;color:#6E665B;">{{ c.zh }}</span>
+              <span style="color:#CCC3B2;font-size:10px;">·</span>
+              <span style="font:400 12px 'Hanken Grotesk';color:#A89F90;">{{ c.count }} scenes</span>
+            </div>
+          </div>
+          <div style="margin-left:auto;color:#CBC2B2;font-size:20px;line-height:1;">›</div>
+        </button>
+      </sc-for>
+    </div>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ isScenarios }}" hint-placeholder-val="{{ true }}">
+  <div style="display:flex;flex-direction:column;min-height:844px;padding:22px 24px 36px;">
+    <button onClick="{{ onBack }}" style="display:inline-flex;align-items:center;gap:6px;background:none;border:none;color:#8A8278;font:600 13px 'Hanken Grotesk';cursor:pointer;padding:0;align-self:flex-start;" style-hover="{ color: '#2A2622' }">
+      <span style="font-size:18px;line-height:1;">‹</span>Themes
+    </button>
+    <div style="display:flex;align-items:center;gap:15px;margin:18px 0 18px;">
+      <div style="width:50px;height:50px;border-radius:12px;background:#BC4A3C;color:#fff;display:grid;place-items:center;font:600 25px 'Noto Serif SC',serif;flex-shrink:0;box-shadow:inset 0 0 0 1.3px rgba(255,255,255,.35);">{{ cat.char }}</div>
+      <div style="display:flex;flex-direction:column;gap:3px;">
+        <div style="font:600 21px/1.05 'Noto Serif SC',serif;color:#2A2622;">{{ cat.en }}</div>
+        <div style="font:400 13px 'Hanken Grotesk';color:#9A9183;">{{ cat.zh }} · {{ cat.pinyin }}</div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:4px;padding:4px;background:#ECE5D8;border-radius:12px;margin-bottom:18px;">
+      <sc-for list="{{ filterDiffOpts }}" as="o" hint-placeholder-count="4">
+        <button onClick="{{ o.onPick }}" style="{{ o.style }}">{{ o.label }}</button>
+      </sc-for>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:9px;">
+      <sc-for list="{{ scenarios }}" as="s" hint-placeholder-count="6">
+        <button onClick="{{ s.onSelect }}" style="display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:#FFFEFB;border:1px solid #ECE5D8;border-radius:13px;padding:14px 15px;cursor:pointer;font-family:'Hanken Grotesk';" style-hover="{ borderColor: '#DCC9BE', background: '#FCFAF4' }">
+          <div style="font:600 15px/1.3 'Hanken Grotesk';color:#2A2622;flex:1;min-width:0;">{{ s.name }}</div>
+          <sc-if value="{{ s.isE }}" hint-placeholder-val="{{ true }}"><span style="display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;background:#E9F1EC;border:1px solid #D2E4DA;font:600 11px 'Hanken Grotesk';color:#3E7B61;flex-shrink:0;"><span style="width:5px;height:5px;border-radius:999px;background:#4E8C72;"></span>Easy</span></sc-if>
+          <sc-if value="{{ s.isM }}" hint-placeholder-val="{{ true }}"><span style="display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;background:#F4EBD9;border:1px solid #E7D8BC;font:600 11px 'Hanken Grotesk';color:#9A7327;flex-shrink:0;"><span style="width:5px;height:5px;border-radius:999px;background:#B8893B;"></span>Medium</span></sc-if>
+          <sc-if value="{{ s.isH }}" hint-placeholder-val="{{ true }}"><span style="display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;background:#F6E5E1;border:1px solid #ECD2CB;font:600 11px 'Hanken Grotesk';color:#A8483B;flex-shrink:0;"><span style="width:5px;height:5px;border-radius:999px;background:#BC4A3C;"></span>Hard</span></sc-if>
+          <div style="color:#CBC2B2;font-size:19px;line-height:1;flex-shrink:0;">›</div>
+        </button>
+      </sc-for>
+      <sc-if value="{{ noScenarios }}" hint-placeholder-val="{{ false }}">
+        <div style="padding:30px 8px;text-align:center;font:400 13px 'Hanken Grotesk';color:#A89F90;">No scenes at this level in this theme yet.</div>
+      </sc-if>
+    </div>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ isChooseMode }}" hint-placeholder-val="{{ false }}">
+  <div style="display:flex;flex-direction:column;min-height:844px;padding:22px 24px 36px;">
+    <button onClick="{{ onBack }}" style="display:inline-flex;align-items:center;gap:6px;background:none;border:none;color:#8A8278;font:600 13px 'Hanken Grotesk';cursor:pointer;padding:0;align-self:flex-start;" style-hover="{ color: '#2A2622' }">
+      <span style="font-size:18px;line-height:1;">&#8249;</span>{{ chooseModeBackLabel }}
+    </button>
+
+    <div style="display:flex;align-items:center;gap:15px;margin:18px 0 6px;">
+      <div style="width:54px;height:54px;border-radius:13px;background:#BC4A3C;color:#fff;display:grid;place-items:center;font:600 27px 'Noto Serif SC',serif;flex-shrink:0;box-shadow:inset 0 0 0 1.3px rgba(255,255,255,.35);">{{ sel.char }}</div>
+      <div style="display:flex;flex-direction:column;gap:5px;min-width:0;">
+        <div style="font:600 11px/1 'Hanken Grotesk';letter-spacing:.18em;text-transform:uppercase;color:#AEA593;">{{ catName }}</div>
+        <div style="font:600 20px/1.1 'Noto Serif SC',serif;color:#2A2622;">{{ sel.en }}</div>
+        <div style="display:flex;align-items:center;gap:8px;margin-top:1px;">
+          <sc-if value="{{ diffE }}" hint-placeholder-val="{{ true }}"><span style="display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;background:#E9F1EC;border:1px solid #D2E4DA;font:600 11px 'Hanken Grotesk';color:#3E7B61;"><span style="width:5px;height:5px;border-radius:999px;background:#4E8C72;"></span>Easy</span></sc-if>
+          <sc-if value="{{ diffM }}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;background:#F4EBD9;border:1px solid #E7D8BC;font:600 11px 'Hanken Grotesk';color:#9A7327;"><span style="width:5px;height:5px;border-radius:999px;background:#B8893B;"></span>Medium</span></sc-if>
+          <sc-if value="{{ diffH }}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;background:#F6E5E1;border:1px solid #ECD2CB;font:600 11px 'Hanken Grotesk';color:#A8483B;"><span style="width:5px;height:5px;border-radius:999px;background:#BC4A3C;"></span>Hard</span></sc-if>
+        </div>
+      </div>
+    </div>
+
+    <div style="font:600 20px/1.2 'Noto Serif SC',serif;color:#2A2622;margin:26px 0 5px;">How do you want to practice?</div>
+    <div style="font:400 13px/1.5 'Hanken Grotesk';color:#9A9183;margin-bottom:22px;">Pick a format for this scene.</div>
+
+    <div style="display:flex;flex-direction:column;gap:13px;">
+      <button onClick="{{ onChooseMissions }}" style="display:flex;align-items:flex-start;gap:15px;width:100%;text-align:left;background:#FFFEFB;border:1px solid #ECE5D8;border-radius:17px;padding:18px;cursor:pointer;font-family:'Hanken Grotesk';" style-hover="{ borderColor: '#DCC9BE', background: '#FCFAF4' }">
+        <div style="width:46px;height:46px;border-radius:12px;background:#BC4A3C;color:#fff;display:grid;place-items:center;font:600 22px 'Noto Serif SC',serif;flex-shrink:0;box-shadow:inset 0 0 0 1.2px rgba(255,255,255,.35);">&#35828;</div>
+        <div style="display:flex;flex-direction:column;gap:4px;min-width:0;">
+          <div style="font:600 16px 'Hanken Grotesk';color:#2A2622;">Speaking missions</div>
+          <div style="font:400 13px/1.45 'Hanken Grotesk';color:#8A8278;">Goals to accomplish out loud &#8212; each with the question to ask to stay in control.</div>
+        </div>
+        <div style="margin-left:auto;color:#CBC2B2;font-size:20px;line-height:1;align-self:center;">&#8250;</div>
+      </button>
+      <button onClick="{{ onChooseTranslate }}" style="display:flex;align-items:flex-start;gap:15px;width:100%;text-align:left;background:#FFFEFB;border:1px solid #ECE5D8;border-radius:17px;padding:18px;cursor:pointer;font-family:'Hanken Grotesk';" style-hover="{ borderColor: '#C6DED0', background: '#FCFAF4' }">
+        <div style="width:46px;height:46px;border-radius:12px;background:#4E8C72;color:#fff;display:grid;place-items:center;font:600 22px 'Noto Serif SC',serif;flex-shrink:0;box-shadow:inset 0 0 0 1.2px rgba(255,255,255,.35);">&#35793;</div>
+        <div style="display:flex;flex-direction:column;gap:4px;min-width:0;">
+          <div style="font:600 16px 'Hanken Grotesk';color:#2A2622;">Translation practice</div>
+          <div style="font:400 13px/1.45 'Hanken Grotesk';color:#8A8278;">English sentences you translate into Chinese and can use in the conversation.</div>
+        </div>
+        <div style="margin-left:auto;color:#CBC2B2;font-size:20px;line-height:1;align-self:center;">&#8250;</div>
+      </button>
+    </div>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ isMissions }}" hint-placeholder-val="{{ true }}">
+  <div style="display:flex;flex-direction:column;min-height:844px;">
+
+    <div style="padding:22px 24px 4px;">
+      <button onClick="{{ onBack }}" style="display:inline-flex;align-items:center;gap:6px;background:none;border:none;color:#8A8278;font:600 13px 'Hanken Grotesk';cursor:pointer;padding:0;" style-hover="{ color: '#2A2622' }">
+        <span style="font-size:18px;line-height:1;">‹</span>{{ backLabel }}
+      </button>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:18px;padding:18px 28px 22px;">
+      <div style="width:62px;height:62px;border-radius:15px;background:#BC4A3C;color:#fff;display:grid;place-items:center;font:600 31px 'Noto Serif SC',serif;flex-shrink:0;box-shadow:inset 0 0 0 1.4px rgba(255,255,255,.35);">{{ sel.char }}</div>
+      <div style="display:flex;flex-direction:column;gap:6px;min-width:0;">
+        <div style="font:600 11px/1 'Hanken Grotesk';letter-spacing:.18em;text-transform:uppercase;color:#AEA593;">{{ catName }}</div>
+        <div style="font:600 22px/1.12 'Noto Serif SC',serif;color:#2A2622;">{{ sel.en }}</div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:1px;">
+          <sc-if value="{{ diffE }}" hint-placeholder-val="{{ true }}"><span style="display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;background:#E9F1EC;border:1px solid #D2E4DA;font:600 11px 'Hanken Grotesk';color:#3E7B61;"><span style="width:5px;height:5px;border-radius:999px;background:#4E8C72;"></span>Easy</span></sc-if>
+          <sc-if value="{{ diffM }}" hint-placeholder-val="{{ true }}"><span style="display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;background:#F4EBD9;border:1px solid #E7D8BC;font:600 11px 'Hanken Grotesk';color:#9A7327;"><span style="width:5px;height:5px;border-radius:999px;background:#B8893B;"></span>Medium</span></sc-if>
+          <sc-if value="{{ diffH }}" hint-placeholder-val="{{ true }}"><span style="display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;background:#F6E5E1;border:1px solid #ECD2CB;font:600 11px 'Hanken Grotesk';color:#A8483B;"><span style="width:5px;height:5px;border-radius:999px;background:#BC4A3C;"></span>Hard</span></sc-if>
+          <sc-if value="{{ hasScenZh }}" hint-placeholder-val="{{ true }}">
+            <span style="display:inline-flex;align-items:baseline;gap:7px;">
+              <span style="font:400 15px 'Noto Serif SC',serif;color:#6E665B;">{{ sel.zh }}</span>
+              <span style="color:#CCC3B2;font-size:11px;">·</span>
+              <span style="font:italic 400 13px 'Hanken Grotesk';color:#9A9183;">{{ sel.pinyin }}</span>
+            </span>
+          </sc-if>
+        </div>
+      </div>
+    </div>
+
+    <div style="height:1px;background:#E7E0D3;margin:0 28px;"></div>
+
+    <sc-if value="{{ loading }}" hint-placeholder-val="{{ true }}">
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:40px;">
+        <div style="width:34px;height:34px;border:3px solid #EBE2D2;border-top-color:#BC4A3C;border-radius:999px;animation:mp-spin .8s linear infinite;"></div>
+        <div style="font:500 14px 'Hanken Grotesk';color:#9A9183;animation:mp-pulse 1.4s ease-in-out infinite;">Planning your missions…</div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ errored }}" hint-placeholder-val="{{ false }}">
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:40px;text-align:center;">
+        <div style="font:600 16px 'Hanken Grotesk';color:#2A2622;">Couldn't generate missions</div>
+        <div style="font:400 13px/1.5 'Hanken Grotesk';color:#9A9183;max-width:26ch;">Check your connection and try again.</div>
+        <button onClick="{{ onRetry }}" style="margin-top:6px;display:inline-flex;align-items:center;gap:8px;background:#BC4A3C;color:#fff;border:none;border-radius:12px;padding:12px 22px;font:600 14px 'Hanken Grotesk';cursor:pointer;" style-hover="{ background: '#A93D30' }"><span style="font-size:15px;">↻</span>Try again</button>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ isPractice }}" hint-placeholder-val="{{ true }}">
+    <div style="display:flex;flex-direction:column;flex:1;">
+      <div style="padding:24px 28px 8px;flex:1;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+          <div style="font:600 11px/1 'Hanken Grotesk';letter-spacing:.2em;text-transform:uppercase;color:#AEA593;">Your goals</div>
+          <div style="font:400 11px/1 'Hanken Grotesk';color:#C2B9A8;">Say each one out loud</div>
+        </div>
+        
+        <div style="display:flex;flex-direction:column;gap:22px;">
+          <sc-for list="{{ missions }}" as="m" hint-placeholder-count="5">
+            <div style="display:flex;gap:16px;align-items:flex-start;">
+              <div style="width:28px;height:28px;border-radius:999px;border:1.5px solid #4E8C72;color:#4E8C72;display:grid;place-items:center;font:600 13px 'Hanken Grotesk';flex-shrink:0;margin-top:2px;">{{ m.num }}</div>
+              <div style="display:flex;flex-direction:column;gap:8px;flex:1;min-width:0;">
+                <div style="font:600 16px/1.35 'Hanken Grotesk';color:#2A2622;">{{ m.en }}</div>
+                <sc-if value="{{ m.hasQ }}" hint-placeholder-val="{{ true }}">
+                  <div style="display:flex;gap:10px;align-items:flex-start;padding:10px 12px;background:#F4EEE0;border:1px solid #E7DECB;border-radius:12px;">
+                    
+                    <div style="display:flex;flex-direction:column;gap:4px;min-width:0;">
+                      <div style="font:600 14px/1.4 'Hanken Grotesk';color:#3A352F;">{{ m.qEn }}</div>
+                      <sc-if value="{{ m.showQZh }}" hint-placeholder-val="{{ false }}">
+                        <div style="font:500 17px/1.4 'Noto Serif SC',serif;color:#2A2622;">{{ m.qZh }}</div>
+                      </sc-if>
+                      <sc-if value="{{ m.showQPy }}" hint-placeholder-val="{{ false }}">
+                        <div style="font:italic 400 12px 'Hanken Grotesk';color:#9A9183;">{{ m.qPinyin }}</div>
+                      </sc-if>
+                    </div>
+                  </div>
+                </sc-if>
+                <sc-if value="{{ m.showSayZh }}" hint-placeholder-val="{{ false }}">
+                  <div style="display:flex;gap:10px;align-items:flex-start;padding:10px 12px;background:#EDF2EE;border:1px solid #D9E6DE;border-radius:12px;">
+                    <span style="font:700 9px/1.5 'Hanken Grotesk';letter-spacing:.1em;text-transform:uppercase;color:#3E7B61;background:#DCEBE2;border:1px solid #C6DED0;border-radius:5px;padding:2px 6px;flex-shrink:0;white-space:nowrap;margin-top:1px;">Then say</span>
+                    <div style="display:flex;flex-direction:column;gap:4px;min-width:0;">
+                      <div style="font:500 17px/1.4 'Noto Serif SC',serif;color:#2A2622;">{{ m.zh }}</div>
+                      <sc-if value="{{ m.showSayPy }}" hint-placeholder-val="{{ false }}">
+                        <div style="font:italic 400 12px 'Hanken Grotesk';color:#9A9183;">{{ m.pinyin }}</div>
+                      </sc-if>
+                    </div>
+                  </div>
+                </sc-if>
+                <button onClick="{{ m.onReveal }}" style="align-self:flex-start;display:inline-flex;align-items:center;gap:5px;background:none;border:none;padding:3px 0 0;color:#BC4A3C;font:600 12px 'Hanken Grotesk';cursor:pointer;" style-hover="{ color: '#A93D30' }">
+                  {{ m.revealLabel }}
+                  <span style="font-size:12px;line-height:1;opacity:.8;">{{ m.revealCaret }}</span>
+                </button>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+      <div style="padding:18px 28px 30px;display:flex;flex-direction:column;gap:11px;">
+        <button onClick="{{ onMarkComplete }}" style="display:inline-flex;align-items:center;justify-content:center;gap:9px;width:100%;background:#BC4A3C;color:#fff;border:none;border-radius:14px;padding:16px;font:600 15px 'Hanken Grotesk';cursor:pointer;" style-hover="{ background: '#A93D30' }">
+          I’ve finished — review
+          <span style="font-size:17px;line-height:1;opacity:.85;">→</span>
+        </button>
+        <button onClick="{{ onRegenerate }}" style="background:none;border:none;color:#9A9183;font:600 13px 'Hanken Grotesk';cursor:pointer;padding:4px;" style-hover="{ color: '#2A2622' }">Generate new missions</button>
+      </div>
+    </div>
+    </sc-if>
+
+    <sc-if value="{{ isReview }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;flex-direction:column;flex:1;">
+      <div style="padding:24px 28px 8px;flex:1;">
+        <div style="font:600 11px/1 'Hanken Grotesk';letter-spacing:.2em;text-transform:uppercase;color:#AEA593;margin-bottom:6px;">How did it go?</div>
+        <div style="font:400 14px/1.5 'Hanken Grotesk';color:#8A8278;margin-bottom:20px;">Mark the goals you managed to say out loud.</div>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <sc-for list="{{ reviewItems }}" as="r" hint-placeholder-count="5">
+            <div style="display:flex;flex-direction:column;gap:11px;padding:14px 16px;background:#FFFEFB;border:1px solid #ECE5D8;border-radius:14px;">
+              <div style="display:flex;gap:12px;align-items:flex-start;">
+                <div style="width:24px;height:24px;border-radius:999px;background:#F1EBDD;color:#8A8278;display:grid;place-items:center;font:600 12px 'Hanken Grotesk';flex-shrink:0;margin-top:1px;">{{ r.num }}</div>
+                <div style="font:600 15px/1.35 'Hanken Grotesk';color:#2A2622;flex:1;min-width:0;">{{ r.en }}</div>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button onClick="{{ r.onYes }}" style="{{ r.yesStyle }}">✓ Did it</button>
+                <button onClick="{{ r.onNo }}" style="{{ r.noStyle }}">Not yet</button>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+      <div style="padding:18px 28px 30px;display:flex;flex-direction:column;gap:11px;">
+        <button onClick="{{ onSubmitReview }}" style="display:inline-flex;align-items:center;justify-content:center;gap:9px;width:100%;background:#BC4A3C;color:#fff;border:none;border-radius:14px;padding:16px;font:600 15px 'Hanken Grotesk';cursor:pointer;" style-hover="{ background: '#A93D30' }">See your results</button>
+        <button onClick="{{ onBackToPractice }}" style="background:none;border:none;color:#9A9183;font:600 13px 'Hanken Grotesk';cursor:pointer;padding:4px;" style-hover="{ color: '#2A2622' }">Back to goals</button>
+      </div>
+    </div>
+    </sc-if>
+
+    <sc-if value="{{ isSummary }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;flex-direction:column;flex:1;">
+      <div style="padding:28px 28px 8px;flex:1;">
+        <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:4px;">
+          <span style="font:600 40px/1 'Noto Serif SC',serif;color:#BC4A3C;">{{ succeededCount }}</span>
+          <span style="font:400 16px 'Hanken Grotesk';color:#9A9183;">of {{ totalCount }} done</span>
+        </div>
+        <div style="font:600 19px/1.3 'Noto Serif SC',serif;color:#2A2622;margin-bottom:24px;">{{ summaryHeadline }}</div>
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <sc-for list="{{ summaryItems }}" as="s" hint-placeholder-count="5">
+            <div style="display:flex;gap:13px;align-items:flex-start;">
+              <div style="{{ s.iconStyle }}">{{ s.icon }}</div>
+              <div style="font:500 15px/1.4 'Hanken Grotesk';color:{{ s.textColor }};flex:1;min-width:0;">{{ s.en }}</div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+      <div style="padding:18px 28px 30px;display:flex;flex-direction:column;gap:11px;">
+        <button onClick="{{ onRegenerate }}" style="display:inline-flex;align-items:center;justify-content:center;gap:9px;width:100%;background:#BC4A3C;color:#fff;border:none;border-radius:14px;padding:16px;font:600 15px 'Hanken Grotesk';cursor:pointer;" style-hover="{ background: '#A93D30' }">
+          <span style="font-size:16px;">↻</span>New missions
+        </button>
+        <button onClick="{{ onHome }}" style="background:none;border:none;color:#9A9183;font:600 13px 'Hanken Grotesk';cursor:pointer;padding:4px;" style-hover="{ color: '#2A2622' }">Back to home</button>
+      </div>
+    </div>
+    </sc-if>
+
+  </div>
+  </sc-if>
+
+  <sc-if value="{{ isTranslate }}" hint-placeholder-val="{{ false }}">
+  <div style="display:flex;flex-direction:column;min-height:844px;">
+
+    <div style="padding:22px 24px 4px;">
+      <button onClick="{{ onBack }}" style="display:inline-flex;align-items:center;gap:6px;background:none;border:none;color:#8A8278;font:600 13px 'Hanken Grotesk';cursor:pointer;padding:0;" style-hover="{ color: '#2A2622' }">
+        <span style="font-size:18px;line-height:1;">&#8249;</span>{{ backLabel }}
+      </button>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:18px;padding:18px 28px 22px;">
+      <div style="width:62px;height:62px;border-radius:15px;background:#4E8C72;color:#fff;display:grid;place-items:center;font:600 31px 'Noto Serif SC',serif;flex-shrink:0;box-shadow:inset 0 0 0 1.4px rgba(255,255,255,.35);">{{ sel.char }}</div>
+      <div style="display:flex;flex-direction:column;gap:6px;min-width:0;">
+        <div style="font:600 11px/1 'Hanken Grotesk';letter-spacing:.18em;text-transform:uppercase;color:#AEA593;">{{ catName }}</div>
+        <div style="font:600 22px/1.12 'Noto Serif SC',serif;color:#2A2622;">{{ sel.en }}</div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:1px;">
+          <sc-if value="{{ diffE }}" hint-placeholder-val="{{ true }}"><span style="display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;background:#E9F1EC;border:1px solid #D2E4DA;font:600 11px 'Hanken Grotesk';color:#3E7B61;"><span style="width:5px;height:5px;border-radius:999px;background:#4E8C72;"></span>Easy</span></sc-if>
+          <sc-if value="{{ diffM }}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;background:#F4EBD9;border:1px solid #E7D8BC;font:600 11px 'Hanken Grotesk';color:#9A7327;"><span style="width:5px;height:5px;border-radius:999px;background:#B8893B;"></span>Medium</span></sc-if>
+          <sc-if value="{{ diffH }}" hint-placeholder-val="{{ false }}"><span style="display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;background:#F6E5E1;border:1px solid #ECD2CB;font:600 11px 'Hanken Grotesk';color:#A8483B;"><span style="width:5px;height:5px;border-radius:999px;background:#BC4A3C;"></span>Hard</span></sc-if>
+          <sc-if value="{{ hasScenZh }}" hint-placeholder-val="{{ true }}">
+            <span style="display:inline-flex;align-items:baseline;gap:7px;">
+              <span style="font:400 15px 'Noto Serif SC',serif;color:#6E665B;">{{ sel.zh }}</span>
+              <span style="color:#CCC3B2;font-size:11px;">&#183;</span>
+              <span style="font:italic 400 13px 'Hanken Grotesk';color:#9A9183;">{{ sel.pinyin }}</span>
+            </span>
+          </sc-if>
+        </div>
+      </div>
+    </div>
+
+    <div style="height:1px;background:#E7E0D3;margin:0 28px;"></div>
+
+    <sc-if value="{{ transLoading }}" hint-placeholder-val="{{ true }}">
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:40px;">
+        <div style="width:34px;height:34px;border:3px solid #EBE2D2;border-top-color:#4E8C72;border-radius:999px;animation:mp-spin .8s linear infinite;"></div>
+        <div style="font:500 14px 'Hanken Grotesk';color:#9A9183;animation:mp-pulse 1.4s ease-in-out infinite;">Writing your sentences&#8230;</div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ transError }}" hint-placeholder-val="{{ false }}">
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:40px;text-align:center;">
+        <div style="font:600 16px 'Hanken Grotesk';color:#2A2622;">Couldn&#8217;t generate sentences</div>
+        <div style="font:400 13px/1.5 'Hanken Grotesk';color:#9A9183;max-width:26ch;">Check your connection and try again.</div>
+        <button onClick="{{ onRetryTranslate }}" style="margin-top:6px;display:inline-flex;align-items:center;gap:8px;background:#4E8C72;color:#fff;border:none;border-radius:12px;padding:12px 22px;font:600 14px 'Hanken Grotesk';cursor:pointer;" style-hover="{ background: '#437A63' }"><span style="font-size:15px;">&#8635;</span>Try again</button>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ transReady }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;flex-direction:column;flex:1;">
+      <div style="padding:24px 28px 8px;flex:1;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+          <div style="font:600 11px/1 'Hanken Grotesk';letter-spacing:.2em;text-transform:uppercase;color:#AEA593;">Translate these</div>
+          <div style="font:400 11px/1 'Hanken Grotesk';color:#C2B9A8;">Say each one in Chinese</div>
+        </div>
+        <div style="margin-bottom:22px;padding:11px 13px;background:#EDF2EE;border:1px solid #D9E6DE;border-radius:12px;">
+          <div style="font:400 12.5px/1.5 'Hanken Grotesk';color:#5E7566;">Try saying each one in Chinese, then reveal to check &#8212; and use them in your conversation.</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:18px;">
+          <sc-for list="{{ transItems }}" as="t" hint-placeholder-count="5">
+            <div style="display:flex;gap:16px;align-items:flex-start;">
+              <div style="width:28px;height:28px;border-radius:999px;border:1.5px solid #4E8C72;color:#4E8C72;display:grid;place-items:center;font:600 13px 'Hanken Grotesk';flex-shrink:0;margin-top:2px;">{{ t.num }}</div>
+              <div style="display:flex;flex-direction:column;gap:6px;flex:1;min-width:0;">
+                <div style="font:600 16px/1.4 'Hanken Grotesk';color:#2A2622;">{{ t.en }}</div>
+                <sc-if value="{{ t.showZh }}" hint-placeholder-val="{{ false }}">
+                  <div style="font:500 18px/1.4 'Noto Serif SC',serif;color:#3A352F;margin-top:1px;">{{ t.zh }}</div>
+                </sc-if>
+                <sc-if value="{{ t.showPy }}" hint-placeholder-val="{{ false }}">
+                  <div style="font:italic 400 13px 'Hanken Grotesk';color:#9A9183;">{{ t.pinyin }}</div>
+                </sc-if>
+                <button onClick="{{ t.onReveal }}" style="align-self:flex-start;display:inline-flex;align-items:center;gap:5px;background:none;border:none;padding:3px 0 0;color:#4E8C72;font:600 12px 'Hanken Grotesk';cursor:pointer;" style-hover="{ color: '#437A63' }">
+                  {{ t.revealLabel }}
+                  <span style="font-size:12px;line-height:1;opacity:.8;">{{ t.revealCaret }}</span>
+                </button>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+      <div style="padding:18px 28px 30px;display:flex;flex-direction:column;gap:11px;">
+        <button onClick="{{ onRetryTranslate }}" style="display:inline-flex;align-items:center;justify-content:center;gap:9px;width:100%;background:#4E8C72;color:#fff;border:none;border-radius:14px;padding:16px;font:600 15px 'Hanken Grotesk';cursor:pointer;" style-hover="{ background: '#437A63' }">
+          <span style="font-size:16px;">&#8635;</span>New sentences
+        </button>
+        <button onClick="{{ onHome }}" style="background:none;border:none;color:#9A9183;font:600 13px 'Hanken Grotesk';cursor:pointer;padding:4px;" style-hover="{ color: '#2A2622' }">Back to home</button>
+      </div>
+    </div>
+    </sc-if>
+
+  </div>
+  </sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{
+  &quot;$preview&quot;: { &quot;width&quot;: 390, &quot;height&quot;: 844 },
+  &quot;showPinyin&quot;: { &quot;editor&quot;: &quot;boolean&quot;, &quot;default&quot;: true, &quot;tsType&quot;: &quot;boolean&quot;, &quot;section&quot;: &quot;Display&quot; },
+  &quot;showEnglish&quot;: { &quot;editor&quot;: &quot;boolean&quot;, &quot;default&quot;: true, &quot;tsType&quot;: &quot;boolean&quot;, &quot;section&quot;: &quot;Display&quot; },
+  &quot;missionCount&quot;: { &quot;editor&quot;: &quot;enum&quot;, &quot;default&quot;: &quot;auto&quot;, &quot;options&quot;: [&quot;auto&quot;, &quot;3&quot;, &quot;4&quot;, &quot;5&quot;], &quot;tsType&quot;: &quot;string&quot;, &quot;section&quot;: &quot;Missions&quot; }
+}">
+// Difficulty per scenario: d = 'e' (Easy) | 'm' (Medium) | 'h' (Hard).
+// These are placeholder assignments — edit the `d` values freely later.
+const CATS = [
+  { en: 'Personal Info & Hobbies', zh: '\u4e2a\u4eba\u4e0e\u7231\u597d', pinyin: 'g\u00e8r\u00e9n y\u01d4 \u00e0ih\u00e0o', char: '\u6211', scenarios: [
+    { n: 'Introducing Yourself', d: 'e' }, { n: 'Discussing Hobbies', d: 'e' }, { n: 'All About Pets', d: 'm' }, { n: 'Talking About Your Siblings', d: 'e' }, { n: 'Describing Family Members', d: 'e' } ] },
+  { en: 'Food & Drinking', zh: '\u9910\u996e', pinyin: 'c\u0101ny\u01d0n', char: '\u9910', scenarios: [
+    { n: 'At a Restaurant', d: 'e' }, { n: 'Ordering Coffee', d: 'e' }, { n: 'At a Fast-Food Joint', d: 'e' }, { n: 'Making a Reservation', d: 'm' }, { n: 'Asking a Waiter for Recommendations', d: 'm' }, { n: 'Rating Your Dishes', d: 'm' }, { n: 'Check, Please', d: 'e' }, { n: 'Ordering Dumpling Delivery', d: 'm' }, { n: 'Ordering a Cocktail', d: 'm' }, { n: 'Peking Roast Duck', d: 'm' }, { n: 'Buying Ice Cream', d: 'e' }, { n: 'Where Should We Go for Lunch?', d: 'm' }, { n: 'Giving Restaurant Recommendations', d: 'h' }, { n: 'All About Street Food', d: 'm' } ] },
+  { en: 'Sports & Leisure', zh: '\u8fd0\u52a8\u4f11\u95f2', pinyin: 'y\u00f9nd\u00f2ng xi\u016bxi\u00e1n', char: '\u4e50', scenarios: [
+    { n: 'Planning a Party', d: 'm' }, { n: 'Discussing Weekend Plans', d: 'e' }, { n: 'Discussing Vacation Plans', d: 'm' }, { n: 'Buying Movie Tickets', d: 'e' }, { n: 'What to Do on a Rainy Day', d: 'm' }, { n: 'Talking About Your Favorite TV Show', d: 'm' }, { n: 'Joining a Game of Frisbee', d: 'm' }, { n: 'Describing Events', d: 'h' } ] },
+  { en: 'Shopping', zh: '\u8d2d\u7269', pinyin: 'g\u00f2uw\u00f9', char: '\u8d2d', scenarios: [
+    { n: 'Buying Clothes on a Budget', d: 'm' }, { n: 'Making a Shopping List', d: 'e' }, { n: 'At the Grocery Store', d: 'e' }, { n: 'Getting a Refund', d: 'm' }, { n: 'At the Supermarket Check-Out', d: 'e' }, { n: 'Choosing a Tablet', d: 'm' }, { n: 'Returning an Expired Product', d: 'h' } ] },
+  { en: 'Social Life & Etiquette', zh: '\u793e\u4ea4\u793c\u4eea', pinyin: 'sh\u00e8ji\u0101o l\u01d0y\u00ed', char: '\u793c', scenarios: [
+    { n: 'Giving Directions', d: 'm' }, { n: 'Catching Up With an Old Friend', d: 'm' }, { n: 'Inviting Your Friend to a Party', d: 'e' }, { n: 'Asking for Help', d: 'e' }, { n: 'Expressing Gratitude', d: 'e' }, { n: 'Giving Thanks and Saying Goodbye', d: 'e' }, { n: 'Apologizing', d: 'm' }, { n: 'Talking About Negative Feelings', d: 'h' }, { n: 'Comforting a Friend', d: 'h' }, { n: 'Offering Support', d: 'h' }, { n: 'Greeting a Coworker', d: 'e' }, { n: 'Saying Goodbye to the Gracious Host', d: 'm' }, { n: 'Inviting a Friend to Dinner', d: 'e' }, { n: 'No Cutting the Line', d: 'h' }, { n: 'Declining an Invitation', d: 'h' } ] },
+  { en: 'Career & Work', zh: '\u804c\u4e1a\u5de5\u4f5c', pinyin: 'zh\u00edy\u00e8 g\u014dngzu\u00f2', char: '\u804c', scenarios: [
+    { n: 'How Was Your First Day', d: 'm' }, { n: 'Requesting Time Off', d: 'm' }, { n: 'At a Job Fair', d: 'h' }, { n: 'At the Job Interview', d: 'h' }, { n: 'Making New Friends', d: 'm' }, { n: 'Personal Goals', d: 'm' }, { n: 'How Do You Handle Challenges', d: 'h' }, { n: 'Your Strengths and Weaknesses', d: 'h' }, { n: 'Asking Your Boss for a Raise', d: 'h' } ] },
+  { en: 'Travel & Adventure', zh: '\u65c5\u884c\u63a2\u9669', pinyin: 'l\u01dax\u00edng t\u00e0nxi\u01cen', char: '\u65c5', scenarios: [
+    { n: 'Checking In at the Airport', d: 'e' }, { n: 'Going Through Customs', d: 'm' }, { n: 'Talking to the Driver', d: 'e' }, { n: 'Asking for Directions', d: 'e' }, { n: 'Asking Someone to Take Your Picture', d: 'e' }, { n: 'Taking the Bus to the Forbidden City', d: 'm' }, { n: 'Confirming Your Pickup Location', d: 'm' }, { n: 'Buying Souvenirs', d: 'e' }, { n: 'Choosing Road Trip Snacks', d: 'e' }, { n: 'Visiting the Temple of Heaven', d: 'm' }, { n: 'Renting a Car', d: 'h' }, { n: 'Packing for a Trip', d: 'm' }, { n: 'At a Travel Agency', d: 'h' }, { n: 'Booking a Day Tour', d: 'm' }, { n: 'Choosing the Travel Season', d: 'm' }, { n: 'Must-See Places in Your City', d: 'h' }, { n: 'Planning a Trip', d: 'h' }, { n: 'An Unforgettable Trip', d: 'h' } ] },
+  { en: 'Accommodation', zh: '\u4f4f\u5bbf', pinyin: 'zh\u00f9s\u00f9', char: '\u5bbf', scenarios: [
+    { n: 'Checking In at a Hotel', d: 'e' }, { n: 'Complaining About Your Hotel Room', d: 'h' }, { n: 'Booking a Bed and Breakfast', d: 'm' }, { n: 'Before Check-In at a Bed and Breakfast', d: 'm' }, { n: 'Ordering Room Service', d: 'e' } ] },
+  { en: 'Health & Wellness', zh: '\u5065\u5eb7', pinyin: 'ji\u00e0nk\u0101ng', char: '\u5065', scenarios: [
+    { n: 'All About Fitness', d: 'm' }, { n: 'All About Sports', d: 'm' }, { n: 'Seeing a Doctor', d: 'm' }, { n: 'We Need an Ambulance', d: 'h' }, { n: "Making a Doctor's Appointment", d: 'm' }, { n: 'At a Drugstore', d: 'e' }, { n: 'Getting a Gym Membership', d: 'm' }, { n: 'Dealing With Stress', d: 'h' } ] },
+  { en: 'Opinions & Discussions', zh: '\u89c2\u70b9\u8ba8\u8bba', pinyin: 'gu\u0101ndi\u01cen t\u01ceol\u00f9n', char: '\u8bba', scenarios: [
+    { n: 'Choosing Team-Building Activities', d: 'h' }, { n: 'Giving Outfit Suggestions', d: 'm' }, { n: 'Discussing Celebrities', d: 'm' }, { n: 'Talking About Climate Change', d: 'h' }, { n: 'Talking About Social Media', d: 'h' } ] },
+  { en: 'Home & Living', zh: '\u5c45\u5bb6\u751f\u6d3b', pinyin: 'j\u016bji\u0101 sh\u0113nghu\u00f3', char: '\u5bb6', scenarios: [
+    { n: 'Looking for an Apartment', d: 'h' }, { n: 'Choosing a Housewarming Gift', d: 'm' }, { n: 'Greeting a New Neighbour', d: 'e' }, { n: 'Choosing the Best Birthday Present', d: 'm' }, { n: 'Talking About Crushes', d: 'm' }, { n: 'Choosing a Sofa', d: 'm' }, { n: 'Describing Cities', d: 'm' }, { n: 'Comparing Cities', d: 'h' }, { n: 'Daily Routines', d: 'e' } ] },
+  { en: 'Banking & Public Services', zh: '\u94f6\u884c\u4e0e\u516c\u5171\u670d\u52a1', pinyin: 'y\u00ednh\u00e1ng y\u01d4 g\u014dngg\u00f2ng f\u00faw\u00f9', char: '\u52a1', scenarios: [
+    { n: 'Exchanging Currency', d: 'm' }, { n: 'Opening a Bank Account', d: 'h' }, { n: 'Mailing a Package', d: 'm' }, { n: 'Getting a Haircut', d: 'm' } ] },
+  { en: 'Culture & Holidays', zh: '\u6587\u5316\u8282\u65e5', pinyin: 'w\u00e9nhu\u00e0 ji\u00e9r\u00ec', char: '\u8282', scenarios: [
+    { n: 'New Year, New Clothes', d: 'e' }, { n: 'Talking About Your Favorite Holidays', d: 'm' }, { n: 'Asking About Local Holidays and Festivals', d: 'm' }, { n: 'The Spring Festival: Chinese New Year', d: 'm' }, { n: "New Year's Resolutions", d: 'm' } ] },
+  { en: 'Education & Study', zh: '\u6559\u80b2\u5b66\u4e60', pinyin: 'ji\u00e0oy\u00f9 xu\u00e9x\u00ed', char: '\u5b66', scenarios: [
+    { n: 'Borrowing Books From the Library', d: 'e' }, { n: 'Recommending a Book', d: 'm' }, { n: 'Getting Ready for Your First Class', d: 'e' }, { n: 'Organizing a Study Group', d: 'h' }, { n: 'Asking for Book Recommendations', d: 'm' }, { n: 'Discussing Your Progress With Your Teacher', d: 'h' }, { n: 'Asking for Career-Related Advice', d: 'h' } ] }
+];
+
+const DLABEL = { e: 'Easy', m: 'Medium', h: 'Hard' };
+const DINSTR = {
+  e: 'Difficulty: EASY. Keep every mission extremely simple \u2014 a single short request or question a near-beginner can say in one short sentence.',
+  m: 'Difficulty: MEDIUM. Keep missions at an advanced-beginner level \u2014 simple but with a little more detail, a choice, or a short follow-up.',
+  h: 'Difficulty: HARD. Make missions more demanding (intermediate) \u2014 give each a small real-world constraint or objective to handle (a preference, a problem, a condition to resolve), while still being sayable by a motivated learner. Still no grammar, translation, or vocabulary tasks.'
+};
+
+const FALLBACK = {
+  'at a restaurant': { zh: '\u5728\u9910\u5385', pinyin: 'z\u00e0i c\u0101nt\u012bng', pool: [
+    { en: 'Ask for a menu.', zh: '\u8bf7\u7ed9\u6211\u83dc\u5355\u3002', pinyin: 'Q\u01d0ng g\u011bi w\u01d2 c\u00e0id\u0101n.', qEn: 'Can I have the menu?', qZh: '可以给我菜单吗？', qPinyin: 'Kěyǐ gěi wǒ càidān ma?' },
+    { en: 'Order a cola.', zh: '\u70b9\u4e00\u676f\u53ef\u4e50\u3002', pinyin: 'Di\u01cen y\u00ec b\u0113i k\u011bl\u00e8.', qEn: 'Do you have cola?', qZh: '你们有可乐吗？', qPinyin: 'Nǐmen yǒu kělè ma?' },
+    { en: 'Ask what is in the dumplings.', zh: '\u95ee\u997a\u5b50\u91cc\u6709\u4ec0\u4e48\u3002', pinyin: 'W\u00e8n ji\u01ceozi l\u01d0 y\u01d2u sh\u00e9nme.', qEn: 'What is in the dumplings?', qZh: '饺子里有什么？', qPinyin: 'Jiǎozi lǐ yǒu shénme?' },
+    { en: 'Order a bowl of noodles.', zh: '\u70b9\u4e00\u7897\u9762\u6761\u3002', pinyin: 'Di\u01cen y\u00ec w\u01cen mi\u00e0nti\u00e1o.', qEn: 'Can I order a bowl of noodles?', qZh: '可以点一碗面条吗？', qPinyin: 'Kěyǐ diǎn yì wǎn miàntiáo ma?' },
+    { en: 'Ask for the bill.', zh: '\u4e70\u5355\u3002', pinyin: 'M\u01ced\u0101n.', qEn: 'Can I get the bill?', qZh: '可以买单吗？', qPinyin: 'Kěyǐ mǎidān ma?' }
+  ]},
+  'checking in at a hotel': { zh: '\u9152\u5e97\u5165\u4f4f', pinyin: 'ji\u01d4di\u00e0n r\u00f9zh\u00f9', pool: [
+    { en: 'Say you have a reservation.', zh: '\u8bf4\u4f60\u6709\u9884\u8ba2\u3002', pinyin: 'Shu\u014d n\u01d0 y\u01d2u y\u00f9d\u00ecng.', qEn: 'I have a reservation, can you check?', qZh: '我有预订，可以帮我查一下吗？', qPinyin: 'Wǒ yǒu yùdìng, kěyǐ bāng wǒ chá yíxià ma?' },
+    { en: 'Ask what time breakfast is.', zh: '\u95ee\u65e9\u9910\u51e0\u70b9\u3002', pinyin: 'W\u00e8n z\u01ceoc\u0101n j\u01d0 di\u01cen.', qEn: 'What time is breakfast?', qZh: '早餐几点？', qPinyin: 'Zǎocān jǐ diǎn?' },
+    { en: 'Ask for the Wi-Fi password.', zh: '\u8981\u65e0\u7ebf\u7f51\u5bc6\u7801\u3002', pinyin: 'Y\u00e0o w\u00faxi\u00e0n w\u01cen m\u00ecm\u01ce.', qEn: 'What is the Wi-Fi password?', qZh: '无线网密码是多少？', qPinyin: 'Wúxiàn wǎng mìmǎ shì duōshao?' },
+    { en: 'Ask what time checkout is.', zh: '\u95ee\u51e0\u70b9\u9000\u623f\u3002', pinyin: 'W\u00e8n j\u01d0 di\u01cen tu\u00ecf\u00e1ng.', qEn: 'What time is checkout?', qZh: '几点退房？', qPinyin: 'Jǐ diǎn tuìfáng?' }
+  ]},
+  'ordering coffee': { zh: '\u70b9\u5496\u5561', pinyin: 'di\u01cen k\u0101f\u0113i', pool: [
+    { en: 'Order a latte.', zh: '\u70b9\u4e00\u676f\u62ff\u94c1\u3002', pinyin: 'Di\u01cen y\u00ec b\u0113i n\u00e1ti\u011b.', qEn: 'Can I have a latte?', qZh: '可以来一杯拿铁吗？', qPinyin: 'Kěyǐ lái yì bēi nátiě ma?' },
+    { en: 'Ask for it hot.', zh: '\u8981\u70ed\u7684\u3002', pinyin: 'Y\u00e0o r\u00e8 de.', qEn: 'Can you make it hot?', qZh: '可以做热的吗？', qPinyin: 'Kěyǐ zuò rè de ma?' },
+    { en: 'Ask for less sugar.', zh: '\u8981\u5c11\u7cd6\u3002', pinyin: 'Y\u00e0o sh\u01ceo t\u00e1ng.', qEn: 'Can it be less sweet?', qZh: '可以少糖吗？', qPinyin: 'Kěyǐ shǎo táng ma?' },
+    { en: 'Order it to go.', zh: '\u8981\u5e26\u8d70\u3002', pinyin: 'Y\u00e0o d\u00e0i z\u01d2u.', qEn: 'Can I get it to go?', qZh: '可以带走吗？', qPinyin: 'Kěyǐ dài zǒu ma?' }
+  ]},
+  'at the grocery store': { zh: '\u5728\u8d85\u5e02', pinyin: 'z\u00e0i ch\u0101osh\u00ec', pool: [
+    { en: 'Ask where the eggs are.', zh: '\u95ee\u9e21\u86cb\u5728\u54ea\u91cc\u3002', pinyin: 'W\u00e8n j\u012bd\u00e0n z\u00e0i n\u01cel\u01d0.', qEn: 'Where are the eggs?', qZh: '鸡蛋在哪里？', qPinyin: 'Jīdàn zài nǎlǐ?' },
+    { en: 'Ask the price of the apples.', zh: '\u95ee\u82f9\u679c\u591a\u5c11\u94b1\u3002', pinyin: 'W\u00e8n p\u00ednggu\u01d2 du\u014dshao qi\u00e1n.', qEn: 'How much are the apples?', qZh: '苹果多少钱？', qPinyin: 'Píngguǒ duōshao qián?' },
+    { en: 'Ask for a bag.', zh: '\u8981\u4e00\u4e2a\u888b\u5b50\u3002', pinyin: 'Y\u00e0o y\u00ed ge d\u00e0izi.', qEn: 'Can I have a bag?', qZh: '可以给我一个袋子吗？', qPinyin: 'Kěyǐ gěi wǒ yí ge dàizi ma?' },
+    { en: 'Ask where to pay.', zh: '\u95ee\u5728\u54ea\u91cc\u4ed8\u94b1\u3002', pinyin: 'W\u00e8n z\u00e0i n\u01cel\u01d0 f\u00f9qi\u00e1n.', qEn: 'Where do I pay?', qZh: '在哪里付钱？', qPinyin: 'Zài nǎlǐ fùqián?' }
+  ]},
+  'checking in at the airport': { zh: '\u673a\u573a\u767b\u673a', pinyin: 'j\u012bch\u01ceng d\u0113ngj\u012b', pool: [
+    { en: 'Say you want to check in.', zh: '\u8bf4\u4f60\u8981\u503c\u673a\u3002', pinyin: 'Shu\u014d n\u01d0 y\u00e0o zh\u00edj\u012b.', qEn: 'Is this the right counter to check in?', qZh: '我要值机，是这个柜台吗？', qPinyin: 'Wǒ yào zhíjī, shì zhège guìtái ma?' },
+    { en: 'Ask for a window seat.', zh: '\u8981\u9760\u7a97\u7684\u5ea7\u4f4d\u3002', pinyin: 'Y\u00e0o k\u00e0o chu\u0101ng de zu\u00f2w\u00e8i.', qEn: 'Can I have a window seat?', qZh: '可以要靠窗的座位吗？', qPinyin: 'Kěyǐ yào kào chuāng de zuòwèi ma?' },
+    { en: 'Ask where security is.', zh: '\u95ee\u5b89\u68c0\u5728\u54ea\u91cc\u3002', pinyin: 'W\u00e8n \u0101nji\u01cen z\u00e0i n\u01cel\u01d0.', qEn: 'Where is security?', qZh: '安检在哪里？', qPinyin: 'Ānjiǎn zài nǎlǐ?' },
+    { en: 'Ask what time boarding starts.', zh: '\u95ee\u51e0\u70b9\u5f00\u59cb\u767b\u673a\u3002', pinyin: 'W\u00e8n j\u01d0 di\u01cen k\u0101ish\u01d0 d\u0113ngj\u012b.', qEn: 'What time does boarding start?', qZh: '几点开始登机？', qPinyin: 'Jǐ diǎn kāishǐ dēngjī?' }
+  ]},
+  'asking for directions': { zh: '\u95ee\u8def', pinyin: 'w\u00e8n l\u00f9', pool: [
+    { en: 'Ask where the subway station is.', zh: '\u95ee\u5730\u94c1\u7ad9\u5728\u54ea\u91cc\u3002', pinyin: 'W\u00e8n d\u00ect\u011bzh\u00e0n z\u00e0i n\u01cel\u01d0.', qEn: 'Where is the subway station?', qZh: '地铁站在哪里？', qPinyin: 'Dìtiězhàn zài nǎlǐ?' },
+    { en: 'Ask if it is far.', zh: '\u95ee\u8fdc\u4e0d\u8fdc\u3002', pinyin: 'W\u00e8n yu\u01cen bu yu\u01cen.', qEn: 'Is it far?', qZh: '远不远？', qPinyin: 'Yuǎn bu yuǎn?' },
+    { en: 'Ask how long it takes to walk.', zh: '\u95ee\u8d70\u8def\u8981\u591a\u4e45\u3002', pinyin: 'W\u00e8n z\u01d2ul\u00f9 y\u00e0o du\u014dji\u01d4.', qEn: 'How long does it take to walk?', qZh: '走路要多久？', qPinyin: 'Zǒulù yào duōjiǔ?' },
+    { en: 'Thank them for the help.', zh: '\u8c22\u8c22\u4ed6\u4eec\u7684\u5e2e\u52a9\u3002', pinyin: 'Xi\u00e8xie t\u0101men de b\u0101ngzh\u00f9.', qEn: 'Is this the right way?', qZh: '是这个方向吗？', qPinyin: 'Shì zhège fāngxiàng ma?' }
+  ]}
+};
+
+const TOTAL = CATS.reduce((n, c) => n + c.scenarios.length, 0);
+
+class Component extends DCLogic {
+  state = { screen: 'home', catIdx: 0, from: 'browse', curEn: '', curChar: '', curDiff: 'e', surpriseDiff: 'any', filterDiff: 'all', loading: false, error: false, missions: [], scenarioZh: '', scenarioPinyin: '', doneToday: 0, streak: 0, missionStage: 'practice', revealed: {}, results: {}, lessonWords: '', lessonGrammar: '', lessonDiff: 'e', translations: [], transLoading: false, transError: false };
+
+  // Cycle through the pre-generated versions of a scenario so "generate new"
+  // serves a different set each time instead of repeating. First view of a
+  // scenario starts on a random version; each regenerate advances by one.
+  _nextVer(mode, key, n) {
+    this._ver = this._ver || { missions: {}, translations: {} };
+    const cur = this._ver[mode][key];
+    const idx = cur === undefined ? Math.floor(Math.random() * n) : (cur + 1) % n;
+    this._ver[mode][key] = idx;
+    return idx;
+  }
+
+  toggleReveal(i) {
+    this.setState(s => {
+      const next = { ...s.revealed };
+      next[i] = !next[i];
+      return { revealed: next };
+    });
+  }
+
+  setResult(i, val) {
+    this.setState(s => {
+      const next = { ...s.results };
+      next[i] = (next[i] === val ? null : val);
+      return { results: next };
+    });
+  }
+
+  componentDidMount() {
+    this.loadProgress();
+    // Load the pre-generated content pack once, at startup. If it's missing,
+    // the app still works for the handful of scenarios in FALLBACK below.
+    this._contentPromise = fetch('content.json').then(r => r.ok ? r.json() : null).catch(() => null);
+  }
+
+  dayStr(offset) {
+    const d = new Date();
+    d.setDate(d.getDate() + (offset || 0));
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  readProgress() {
+    try { return JSON.parse(localStorage.getItem('fairytale_progress') || '{}') || {}; } catch (e) { return {}; }
+  }
+
+  loadProgress() {
+    const p = this.readProgress();
+    const today = this.dayStr(0), yest = this.dayStr(-1);
+    const done = p.day === today ? (p.count || 0) : 0;
+    let streak = p.streak || 0;
+    if (p.lastActive !== today && p.lastActive !== yest) streak = 0;
+    this.setState({ doneToday: done, streak });
+  }
+
+  recordScene() {
+    const p = this.readProgress();
+    const today = this.dayStr(0), yest = this.dayStr(-1);
+    if (p.day !== today) { p.day = today; p.count = 0; }
+    if (p.lastActive !== today) {
+      p.streak = (p.lastActive === yest) ? (p.streak || 0) + 1 : 1;
+      p.lastActive = today;
+    }
+    p.count = (p.count || 0) + 1;
+    try { localStorage.setItem('fairytale_progress', JSON.stringify(p)); } catch (e) {}
+    this.setState({ doneToday: p.count, streak: p.streak });
+  }
+
+  countFor() {
+    const mc = this.props.missionCount ?? 'auto';
+    if (mc === '3' || mc === '4' || mc === '5') return parseInt(mc, 10);
+    return 0;
+  }
+
+  pickFrom(pool) {
+    const fixed = this.countFor();
+    const k = Math.min(fixed || (3 + Math.floor(Math.random() * 3)), pool.length);
+    const idxs = pool.map((_, n) => n);
+    for (let j = idxs.length - 1; j > 0; j--) { const r = Math.floor(Math.random() * (j + 1)); const t = idxs[j]; idxs[j] = idxs[r]; idxs[r] = t; }
+    return idxs.slice(0, k).sort((a, b) => a - b).map(x => pool[x]);
+  }
+
+  async loadMissions() {
+    this.setState({ screen: 'missions', loading: true, error: false, scenarioZh: '', scenarioPinyin: '', missionStage: 'practice', revealed: {}, results: {} });
+    const key = (this.state.curEn || '').toLowerCase();
+    const content = await this._contentPromise;
+    const entry = content && content.missions && content.missions[key];
+    if (entry && Array.isArray(entry.versions) && entry.versions.length) {
+      const idx = this._nextVer('missions', key, entry.versions.length);
+      const missions = (entry.versions[idx] || []).slice(0, 5).map(m => ({ en: m.en || '', zh: m.zh || '', pinyin: m.pinyin || '', qEn: m.qEn || '', qZh: m.qZh || '', qPinyin: m.qPinyin || '' }));
+      this.setState({ loading: false, error: false, missions, scenarioZh: entry.zh || '', scenarioPinyin: entry.pinyin || '' });
+      return;
+    }
+    // No pre-generated content for this scene — fall back to the canned pool.
+    const fb = FALLBACK[key];
+    if (fb) {
+      const m = this.pickFrom(fb.pool);
+      this.setState({ loading: false, error: false, missions: m, scenarioZh: fb.zh, scenarioPinyin: fb.pinyin });
+      return;
+    }
+    this.setState({ loading: false, error: true });
+  }
+
+  async loadTranslations() {
+    this.setState({ screen: 'translate', transLoading: true, transError: false, scenarioZh: '', scenarioPinyin: '', translations: [], revealed: {} });
+    const key = (this.state.curEn || '').toLowerCase();
+    const content = await this._contentPromise;
+    const entry = content && content.translations && content.translations[key];
+    if (entry && Array.isArray(entry.versions) && entry.versions.length) {
+      const idx = this._nextVer('translations', key, entry.versions.length);
+      const items = (entry.versions[idx] || []).slice(0, 6).map(s => ({ en: s.en || '', zh: s.zh || '', pinyin: s.pinyin || '' }));
+      this.setState({ transLoading: false, transError: false, translations: items, scenarioZh: entry.zh || '', scenarioPinyin: entry.pinyin || '' });
+      return;
+    }
+    const fb = FALLBACK[key];
+    if (fb) {
+      const items = this.pickFrom(fb.pool).map(m => ({ en: m.en, zh: m.zh, pinyin: m.pinyin }));
+      this.setState({ transLoading: false, transError: false, translations: items, scenarioZh: fb.zh, scenarioPinyin: fb.pinyin });
+      return;
+    }
+    this.setState({ transLoading: false, transError: true });
+  }
+
+  surprise() {
+    const sd = this.state.surpriseDiff;
+    const flat = [];
+    CATS.forEach((c, ci) => c.scenarios.forEach(s => { if (sd === 'any' || s.d === sd) flat.push({ s, c, ci }); }));
+    if (!flat.length) return;
+    const p = flat[Math.floor(Math.random() * flat.length)];
+    this.setState({ catIdx: p.ci, curEn: p.s.n, curChar: p.c.char, curDiff: p.s.d, from: 'surprise', screen: 'chooseMode' });
+  }
+
+  selectScenario(s, cat) {
+    this.setState({ curEn: s.n, curChar: cat.char, curDiff: s.d, from: 'browse', screen: 'chooseMode' });
+  }
+
+  chooseMissions() { this.recordScene(); this.loadMissions(); }
+  chooseTranslate() { this.recordScene(); this.loadTranslations(); }
+
+  back() {
+    const s = this.state.screen;
+    if (s === 'missions' || s === 'translate') this.setState({ screen: (this.state.from === 'browse' || this.state.from === 'surprise') ? 'chooseMode' : (this.state.from === 'lesson' ? 'lesson' : 'home') });
+    else if (s === 'chooseMode') this.setState({ screen: this.state.from === 'surprise' ? 'home' : 'scenarios' });
+    else if (s === 'scenarios') this.setState({ screen: 'categories' });
+    else this.setState({ screen: 'home' });
+  }
+
+  segStyle(sel) {
+    const base = { flex: 1, padding: '8px 0', borderRadius: '9px', border: 'none', cursor: 'pointer', fontFamily: "'Hanken Grotesk'", fontWeight: 600, fontSize: '12px' };
+    return sel ? { ...base, background: '#FFFEFB', color: '#2A2622', boxShadow: '0 1px 3px rgba(0,0,0,.09)' }
+               : { ...base, background: 'transparent', color: '#9A9183', boxShadow: 'none' };
+  }
+
+  renderVals() {
+    const showPy = this.props.showPinyin ?? true;
+    const showEn = this.props.showEnglish ?? true;
+    const cat = CATS[this.state.catIdx] || CATS[0];
+
+    const sd = this.state.surpriseDiff;
+    let scount = 0;
+    CATS.forEach(c => c.scenarios.forEach(s => { if (sd === 'any' || s.d === sd) scount++; }));
+    const surpriseCaption = sd === 'any'
+      ? ('A random scene from ' + TOTAL + ' everyday situations')
+      : ('A random ' + DLABEL[sd] + ' scene \u2014 ' + scount + ' to choose from');
+
+    const surpriseDiffOpts = [['any', 'Any'], ['e', 'Easy'], ['m', 'Medium'], ['h', 'Hard']].map(([k, label]) => ({
+      label, style: this.segStyle(sd === k), onPick: () => this.setState({ surpriseDiff: k })
+    }));
+    const fd = this.state.filterDiff;
+    const filterDiffOpts = [['all', 'All'], ['e', 'Easy'], ['m', 'Medium'], ['h', 'Hard']].map(([k, label]) => ({
+      label, style: this.segStyle(fd === k), onPick: () => this.setState({ filterDiff: k })
+    }));
+
+    const filtered = cat.scenarios.filter(s => fd === 'all' || s.d === fd);
+
+    const goal = 3;
+    const done = this.state.doneToday;
+    const streak = this.state.streak;
+    const progressSegs = Array.from({ length: goal }, (_, i) => ({
+      style: 'flex:1;height:8px;border-radius:999px;background:' + (i < done ? '#BC4A3C' : '#ECE5D8') + ';'
+    }));
+    const remaining = Math.max(0, goal - done);
+
+    const stage = this.state.missionStage;
+    const revealed = this.state.revealed || {};
+    const results = this.state.results || {};
+    const mlist = this.state.missions || [];
+
+    const choiceBase = "flex:1;padding:10px 0;border-radius:10px;border:1px solid #E2DBCC;background:#FFFEFB;color:#8A8278;font:600 13px 'Hanken Grotesk';cursor:pointer;";
+    const yesSel = "flex:1;padding:10px 0;border-radius:10px;border:1px solid #CDE3D7;background:#E9F1EC;color:#3E7B61;font:600 13px 'Hanken Grotesk';cursor:pointer;";
+    const noSel = "flex:1;padding:10px 0;border-radius:10px;border:1px solid #ECD2CB;background:#F6E5E1;color:#A8483B;font:600 13px 'Hanken Grotesk';cursor:pointer;";
+
+    const reviewItems = mlist.map((m, i) => ({
+      num: i + 1, en: m.en,
+      onYes: () => this.setResult(i, 'yes'),
+      onNo: () => this.setResult(i, 'no'),
+      yesStyle: results[i] === 'yes' ? yesSel : choiceBase,
+      noStyle: results[i] === 'no' ? noSel : choiceBase
+    }));
+
+    const succeededCount = mlist.reduce((n, _, i) => n + (results[i] === 'yes' ? 1 : 0), 0);
+    const totalCount = mlist.length;
+    const summaryItems = mlist.map((m, i) => {
+      const ok = results[i] === 'yes';
+      return {
+        en: m.en,
+        icon: ok ? '\u2713' : '\u00b7',
+        iconStyle: 'width:24px;height:24px;border-radius:999px;flex-shrink:0;display:grid;place-items:center;font:700 13px Hanken Grotesk;margin-top:1px;' + (ok ? 'background:#4E8C72;color:#fff;' : 'background:#F1EBDD;color:#B7AE9D;'),
+        textColor: ok ? '#2A2622' : '#A89F90'
+      };
+    });
+    const ratio = totalCount ? succeededCount / totalCount : 0;
+    const summaryHeadline = totalCount === 0 ? 'No missions to review.'
+      : ratio === 1 ? 'Every goal, out loud. Beautifully done.'
+      : ratio >= 0.5 ? 'Solid work \u2014 a few to revisit next time.'
+      : succeededCount === 0 ? 'No worries \u2014 come back and try these aloud.'
+      : 'Good start \u2014 keep chipping away at the rest.';
+
+    const transList = this.state.translations || [];
+    const transItems = transList.map((t, i) => ({
+      num: i + 1, en: t.en, zh: t.zh, pinyin: t.pinyin,
+      showZh: !!revealed[i],
+      showPy: !!revealed[i] && showPy,
+      onReveal: () => this.toggleReveal(i),
+      revealLabel: revealed[i] ? 'Hide translation' : 'Show Chinese & pinyin',
+      revealCaret: revealed[i] ? '\u2303' : '\u2304'
+    }));
+
+    return {
+      doneToday: done,
+      goal,
+      streakLabel: streak > 0 ? (streak + '-day streak') : 'Start your streak',
+      progressSegs,
+      progressCaption: remaining > 0
+        ? (remaining + ' more to reach today\u2019s goal')
+        : 'Daily goal reached \u2014 nice work.',
+      total: TOTAL,
+      catCount: CATS.length,
+      isHome: this.state.screen === 'home',
+      isLesson: this.state.screen === 'lesson',
+      onOpenLesson: () => this.setState({ screen: 'lesson' }),
+      isCategories: this.state.screen === 'categories',
+      isScenarios: this.state.screen === 'scenarios',
+      isMissions: this.state.screen === 'missions',
+      isChooseMode: this.state.screen === 'chooseMode',
+      chooseModeBackLabel: this.state.from === 'surprise' ? 'Home' : cat.en,
+      isTranslate: this.state.screen === 'translate',
+      onChooseMissions: () => this.chooseMissions(),
+      onChooseTranslate: () => this.chooseTranslate(),
+      transLoading: this.state.transLoading,
+      transError: this.state.transError,
+      transReady: !this.state.transLoading && !this.state.transError,
+      transItems,
+      onRetryTranslate: () => this.loadTranslations(),
+      onSurprise: () => this.surprise(),
+      onBrowse: () => this.setState({ screen: 'categories' }),
+      onBack: () => this.back(),
+      onRetry: () => this.loadMissions(),
+      onRegenerate: () => this.loadMissions(),
+      surpriseCaption,
+      surpriseDiffOpts,
+      filterDiffOpts,
+      categories: CATS.map((c, i) => ({ char: c.char, en: c.en, zh: c.zh, count: c.scenarios.length, onOpen: () => this.setState({ catIdx: i, screen: 'scenarios' }) })),
+      cat: { char: cat.char, en: cat.en, zh: cat.zh, pinyin: cat.pinyin },
+      scenarios: filtered.map(s => ({ name: s.n, isE: s.d === 'e', isM: s.d === 'm', isH: s.d === 'h', onSelect: () => this.selectScenario(s, cat) })),
+      noScenarios: filtered.length === 0,
+      backLabel: this.state.from === 'browse' ? 'Options' : (this.state.from === 'lesson' ? 'Lesson' : 'Home'),
+      catName: this.state.from === 'lesson' ? 'From your lesson' : cat.en,
+      sel: { char: this.state.curChar, en: this.state.curEn, zh: this.state.scenarioZh, pinyin: this.state.scenarioPinyin },
+      diffE: this.state.curDiff === 'e',
+      diffM: this.state.curDiff === 'm',
+      diffH: this.state.curDiff === 'h',
+      hasScenZh: !!this.state.scenarioZh,
+      loading: this.state.loading,
+      errored: this.state.error,
+      ready: !this.state.loading && !this.state.error,
+      isPractice: !this.state.loading && !this.state.error && stage === 'practice',
+      isReview: !this.state.loading && !this.state.error && stage === 'review',
+      isSummary: !this.state.loading && !this.state.error && stage === 'summary',
+      onMarkComplete: () => this.setState({ missionStage: 'review' }),
+      onBackToPractice: () => this.setState({ missionStage: 'practice' }),
+      onSubmitReview: () => this.setState({ missionStage: 'summary' }),
+      onHome: () => this.setState({ screen: 'home' }),
+      reviewItems,
+      summaryItems,
+      succeededCount,
+      totalCount,
+      summaryHeadline,
+      missions: mlist.map((m, i) => ({
+        num: i + 1, en: m.en, zh: m.zh, pinyin: m.pinyin,
+        qEn: m.qEn, qZh: m.qZh, qPinyin: m.qPinyin,
+        hasQ: !!(m.qEn || m.qZh),
+        showQZh: !!revealed[i] && !!m.qZh,
+        showQPy: !!revealed[i] && showPy && !!m.qPinyin,
+        showSayZh: !!revealed[i] && !!m.zh,
+        showSayPy: !!revealed[i] && showPy && !!m.pinyin,
+        onReveal: () => this.toggleReveal(i),
+        revealLabel: revealed[i] ? 'Hide translations' : 'Show Chinese & pinyin',
+        revealCaret: revealed[i] ? '\u2303' : '\u2304'
+      }))
+    };
+  }
+}
+</script>
+</body>
+</html>
